@@ -159,6 +159,10 @@ art(){
 	./vendor/bin/sail artisan "$@"
 }
 
+art-mcr(){
+	./vendor/bin/sail artisan make:model "$1" -mcr
+}
+
 npmdev(){
 	./vendor/bin/sail npm run dev
 }
