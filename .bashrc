@@ -132,23 +132,29 @@ laravel() {
 		return
 	fi
 
-	curl -s "https://laravel.build/$1" | bash
-	cd "$1" || return
-	./vendor/bin/sail up -d
-	./vendor/bin/sail artisan migrate
-	code .
-	
-	echo ""
-	echo -e "/e[32mPROJETO LARAVEL '$1' criado com sucesso!\e[0m"
-	echo ""
-	echo "Comandos úteis:"
-	echo "---------------------------------------------------"
-	echo "dev		-> sobe os containers Docker"
-	echo "stop		-> para os containers"
-	echo "art		-> roda comandos artisan"
-	echo "tinker		-> abre o Laravel Tinker"
-	echo "npmdev		-> roda npm run dev"
-	echo ""
+	curl -s "https://laravel.build/$1?php=84" | bash
+
+if [ -d "$1" ]; then
+                cd "$1" || return
+                ./vendor/bin/sail up -d
+                ./vendor/bin/sail artisan migrate
+                code .
+
+                echo ""
+                echo -e "\e[32mPROJETO LARAVEL '$1' criado com sucesso!\e[0m"
+                echo ""
+                echo "Comandos úteis:"
+                echo "---------------------------------------------------"
+                echo "dev               -> sobe os containers Docker"
+                echo "stop              -> para os containers"
+                echo "art               -> roda comandos artisan"
+                echo "tinker            -> abre o Laravel Tinker"
+                echo "npmdev            -> roda npm run dev"
+                echo ""
+        else
+                echo ""
+                echo -e "\e[31mErro fatal: A pasta do projeto não foi criada. Verifique os logs do Docker acima.\e[0m"
+        fi
 }
 
 stop() {
@@ -174,15 +180,14 @@ new-user(){
 
 help-dev() {
     echo ""
-    echo "🧠 COMANDOS DO AMBIENTE LARAVEL"
+    echo -e "\e[34m🧠 COMANDOS DO AMBIENTE LARAVEL\e[0m"
     echo "-------------------------------------------"
-    echo ""
     echo "📦 Criar projeto"
-    echo "laravel nome-projeto      → cria projeto Laravel + Docker + abre VSCode"
+    echo "laravel nome-projeto  → cria projeto Laravel + Docker + abre VSCode"
     echo ""
     echo "🚀 Containers"
-    echo "dev                       → inicia Docker (Sail)"
-    echo "stop                      → para containers"
+    echo "dev                   → inicia Docker (Sail)"
+    echo "stop                  → para containers"
     echo ""
     echo "⚙️ Laravel Artisan"
     echo "art migrate               → roda migrations"
@@ -193,13 +198,11 @@ help-dev() {
 
     echo ""
     echo "🧪 Desenvolvimento"
-    echo "tinker                    → terminal Laravel"
-    echo "npmdev                    → roda frontend (vite)"
+    echo "tinker                → terminal Laravel"
+    echo "npmdev                → roda frontend (vite)"
     echo ""
-    echo "🗄️ Banco"
-    echo "fresh                     → reset banco + seed"
-    echo ""
-    echo "💡 Dica:"
-    echo "Sempre rode os comandos dentro da pasta do projeto."
+    echo "🗄️ Banco de Dados"
+    echo "fresh                 → reset banco + seed"
+    echo "-------------------------------------------"
     echo ""
 }
