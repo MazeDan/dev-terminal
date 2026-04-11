@@ -167,6 +167,10 @@ npmdev(){
 	./vendor/bin/sail npm run dev
 }
 
+new-user(){
+    ./vendor/bin/sail artisan make:filament-user
+}
+
 
 help-dev() {
     echo ""
@@ -185,6 +189,8 @@ help-dev() {
     echo "art make:model Task -m    → cria model + migration"
     echo "art make:controller TaskController"
     echo "art route:list            → lista rotas"
+    echo "new-user           → Cria novo usuario no filament"
+
     echo ""
     echo "🧪 Desenvolvimento"
     echo "tinker                    → terminal Laravel"
