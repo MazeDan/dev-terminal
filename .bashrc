@@ -206,3 +206,57 @@ help-dev() {
     echo "-------------------------------------------"
     echo ""
 }
+
+
+git-dev() {
+    if [ -z "$1" ]; then
+        echo "Uso: git-dev <url-do-repo>"
+        return
+    fi
+
+    REPO_URL=$1
+    PROJECT_NAME=$(basename -s .git "$REPO_URL")
+
+    echo "📥 Clonando repositório..."
+    git clone "$REPO_URL"
+
+    if [ -d "$PROJECT_NAME" ]; then
+        cd "$PROJECT_NAME" || return
+
+        echo "📦 Instalando dependências..."
+        if [ -f composer.json ]; then
+            composer install
+        fi
+
+        if [ -f package.json ]; then
+            npm install
+        fi
+
+        echo "⚙️ Subindo containers Docker..."
+        if [ -f sail ]; then
+            bash sail up -d
+        else
+            ./vendor/bin/sail up -d
+        fi
+
+        echo "🛠️ Configurando ambiente..."
+        [ ! -f .env ] && cp .env.example .env
+
+        if [ -f artisan ]; then
+            ./vendor/bin/sail artisan key:generate
+            ./vendor/bin/sail artisan migrate
+        fi
+
+        echo "🧠 Abrindo VSCode..."
+        code .
+
+        echo ""
+        echo -e "\e[32m🔥 Projeto '$PROJECT_NAME' pronto pra uso!\e[0m"
+        echo ""
+
+        sleep 5
+        xdg-open http://localhost
+    else
+        echo -e "\e[31mErro ao clonar o repositório.\e[0m"
+    fi
+}
